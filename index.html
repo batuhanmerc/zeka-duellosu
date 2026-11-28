@@ -335,7 +335,7 @@ const QGEN = (() => {
       .shuffle(KEYS.flatMap(k => k === 'bank' ? [k, k] : [k]));
     const R = mulberry32((seed * 1000003 + n * 7919 + 13) >>> 0);
     const q = GENS[order[n % order.length]](R);
-    q.time = TIME[q.diff];
+    q.time = 60;
     return q;
   }
   return { question, KEYS, GENS, mulberry32 };
@@ -496,7 +496,7 @@ function vLobby() {
     <button data-a="solo" style="width:100%">Antrenmana başla</button></div>
   <div class="card"><h2>Kurallar</h2><ul class="rules">
     <li>Maç 10 soru sürer. Sorular sayısal ve sözel mantıktan her maçta yeniden üretilir.</li>
-    <li>Süre zorluğa göre değişir: ★ 25 sn, ★★ 40 sn, ★★★ 60 sn.</li>
+    <li>Her soru için süre 1 dakikadır.</li>
     <li>Doğru cevabı ilk veren 1 puan alır. Yanlış cevap verirsen o soruda hakkın biter.</li>
   </ul></div>`;
 }
