@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zeka Düellosu">
+<meta name="theme-color" content="#ff5a36">
+<title>Zeka Düellosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: TV bilgi yarışması heyecanı, iki arkadaş arası kapışma
+   IDEA: stüdyodaki iki yarışmacı kürsüsü ve skor tabelası
+   PICTURE: üstte iki kürsülü skor tabelası, altında soru kartı ve dört büyük şık
+   COLOUR and TYPE: domates kırmızısı zemin, beyaz kart, mürekkep moru yazı, sarı vurgu; Fredoka
+   LAYOUT: telefon için tek sütun, en fazla 520px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ff5a36,#7a1e10);--card:light-dark(#ffffff,#241634);--ink:light-dark(#1c1230,#f4efff);
+  --muted:light-dark(#6c6185,#b9aed6);--line:light-dark(#efe9f7,#3a2a52);--soft:light-dark(#f6f2fb,#2f2044);
+  --gold:#ffd23f;--ok:#22b864;--bad:#e0334a;--deep:#1c1230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:100vh}
+.install{border:2px dashed rgba(255,255,255,.6);background:transparent;color:#fff;box-shadow:none}.install b{color:var(--gold)}
+h1{font-size:44px;line-height:1.02;margin:10px 4px 6px;color:#fff;font-weight:700;text-wrap:balance}
+.sub{color:#ffe7df;margin:0 4px 18px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.card h2{font-size:21px;margin:0 0 10px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+button{font:inherit;font-weight:600;font-size:18px;min-height:50px;border:0;border-radius:16px;padding:10px 16px;cursor:pointer;background:var(--soft);color:var(--ink)}
+button.primary{background:var(--gold);color:var(--deep);box-shadow:0 4px 0 #c99b00}
+button.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #c99b00}
+button:disabled{opacity:.45;cursor:default}
+.muted{color:var(--muted);font-size:15px}.msg{color:var(--bad);font-weight:600;margin:8px 0 0}
+.code{font-size:54px;font-weight:700;letter-spacing:.12em;text-align:center;margin:2px 0}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:10px;gap:8px}
+.top b{font-size:17px}.top button{background:rgba(255,255,255,.18);color:#fff;min-height:40px;font-size:15px}
+.board{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-bottom:12px}
+.pod{background:var(--deep);color:#fff;border-radius:18px 18px 10px 10px;padding:10px 8px 12px;text-align:center;position:relative;box-shadow:inset 0 -8px 0 rgba(255,255,255,.08)}
+.pod .nm{font-size:15px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{font-size:44px;font-weight:700;line-height:1}
+.pod.me{box-shadow:inset 0 0 0 3px var(--gold)}
+.pod .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--deep);font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px}
+.pod .st{font-size:13px;margin-top:4px;min-height:18px;color:#ffd9cf}
+.qno{color:#fff;font-weight:700;text-align:center;font-size:15px;padding-bottom:10px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.chip{background:var(--soft);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+.stars{color:#f5a400;letter-spacing:2px;font-size:15px;white-space:nowrap}
+.qtext{font-size:20px;font-weight:600;line-height:1.4;white-space:pre-line;margin:0 0 14px}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .1s linear}
+.secs{text-align:right;font-size:14px;color:var(--muted);margin-bottom:12px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 14px;border:2px solid var(--line);background:var(--card);font-size:18px}
+.opt .l{width:32px;height:32px;flex:none;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-weight:700}
+.opt.pick{border-color:var(--deep)}.opt.pick .l{background:var(--deep);color:#fff}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}.opt.wrong .l{background:var(--bad);color:#fff}
+.banner{border-radius:18px;padding:14px;text-align:center;font-weight:700;font-size:26px;margin-bottom:12px}
+.banner.win{background:var(--gold);color:var(--deep)}.banner.lose{background:var(--deep);color:#fff}.banner.none{background:rgba(255,255,255,.2);color:#fff}
+.note{text-align:center;font-weight:600;color:var(--muted);margin:12px 0 0}
+.status{display:flex;align-items:center;gap:8px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--bad);flex:none}.dot.ok{background:var(--ok)}
+.final{text-align:center}.final .big{font-size:40px;font-weight:700;line-height:1.05;margin:4px 0 8px}
+ul.rules{padding-left:20px;margin:0}ul.rules li{margin-bottom:4px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.92);opacity:.3}}}
+</style>
+</head>
+<body>
+<main id="app"><h1>Zeka Düellosu</h1><p class="sub">Yükleniyor…</p></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ====== FIREBASE AYARI: Firebase konsolundaki firebaseConfig'i buraya yapıştır ====== */
+const FIREBASE_CONFIG = {
+  apiKey: "BURAYA_YAPISTIR",
+  authDomain: "BURAYA_YAPISTIR",
+  databaseURL: "BURAYA_YAPISTIR",
+  projectId: "BURAYA_YAPISTIR",
+  appId: "BURAYA_YAPISTIR"
+};
+/* ================================================================================== */
+
+/* Firebase Realtime Database üzerinden oda bağlantısı.
+   Her oyuncu rooms/<oda>/players/<id> altına kendi durumunu yazar, odadaki herkesi dinler. */
+function makeRoomApi() {
+  if (!window.firebase || String(FIREBASE_CONFIG.databaseURL).includes('BURAYA')) return null;
+  try { if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); } catch (e) { return null; }
+  const db = firebase.database();
+  const myPid = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  return {
+    async join(name) {
+      const ref = db.ref('rooms/' + name + '/players'), me = ref.child(myPid), connRef = db.ref('.info/connected');
+      let mine = {}, peers = [], peerFns = [], connFns = [];
+      const write = () => me.set({ p: JSON.stringify(mine), t: firebase.database.ServerValue.TIMESTAMP });
+      const onVal = snap => {
+        const v = snap.val() || {};
+        peers = Object.keys(v).map(k => {
+          let pr = {}; try { pr = JSON.parse(v[k].p) || {}; } catch (e) {}
+          return { peer: k, sameTab: k === myPid, isMe: k === myPid, kind: 'viewer', guest: false, by: null, presence: pr, updatedAt: v[k].t || 0 };
+        });
+        peerFns.forEach(f => f({ peers, joined: [], left: [], updated: [] }));
+      };
+      const onConn = s => { const c = !!s.val(); if (c) { me.onDisconnect().remove(); write(); } connFns.forEach(f => f(c)); };
+      await me.onDisconnect().remove();
+      await write();
+      ref.on('value', onVal);
+      connRef.on('value', onConn);
+      return {
+        presence(patch) { for (const k in patch) { if (patch[k] === null) delete mine[k]; else mine[k] = patch[k]; } return write(); },
+        onPeers(fn) { peerFns.push(fn); setTimeout(() => fn({ peers, joined: [], left: [], updated: [] }), 0); return () => {}; },
+        onConnection(fn) { connFns.push(fn); return () => {}; },
+        async leave() { ref.off('value', onVal); connRef.off('value', onConn); await me.onDisconnect().cancel(); await me.remove(); }
+      };
+    }
+  };
+}
+/* ===== Soru üretici: aynı (seed, n) her cihazda aynı soruyu üretir ===== */
+const QGEN = (() => {
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const TIME = { 1: 25, 2: 40, 3: 60 };
+  const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+  const frac = (p, q) => { const g = gcd(p, q); return (p / g) + '/' + (q / g); };
+  const C = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return Math.round(r); };
+  const fmtN = x => String(x).replace('-', '−').replace('.', ',');
+
+  function make(R) {
+    const r = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const pick = a => a[Math.floor(R() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    /* doğru cevap + çeldiriciler -> 4 benzersiz şık */
+    function opts(correct, cands, near) {
+      const c = String(correct), out = [c];
+      for (const x of cands) { const s = String(x); if (!out.includes(s) && s !== 'NaN') out.push(s); if (out.length === 4) break; }
+      let k = 1;
+      while (out.length < 4 && near) { for (const d of [k, -k]) { const s = String(near(d)); if (!out.includes(s) && out.length < 4) out.push(s); } k++; }
+      const sh = shuffle(out);
+      return { opts: sh.map(fmtN), a: sh.indexOf(c) };
+    }
+    const num = (ans, cands, step = 1) => opts(ans, cands.filter(x => Number.isFinite(x) && x !== ans && x >= 0), d => ans + d * step);
+    return { r, pick, shuffle, opts, num };
+  }
+
+  const NAMES = [['Ali', "Ali'den"], ['Berk', "Berk'ten"], ['Can', "Can'dan"], ['Deniz', "Deniz'den"], ['Ece', "Ece'den"],
+    ['Fatma', "Fatma'dan"], ['Gül', "Gül'den"], ['Hakan', "Hakan'dan"], ['İrem', "İrem'den"], ['Kaan', "Kaan'dan"], ['Selin', "Selin'den"], ['Mert', "Mert'ten"]];
+  const DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  const TR = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  const WORDS = ['KALEM', 'KİTAP', 'DEFTER', 'MASA', 'OKUL', 'BAHAR', 'DENİZ', 'GÜNEŞ', 'YILDIZ', 'ORMAN', 'ŞEHİR', 'ÇİÇEK', 'BULUT', 'KAPI'];
+  const caesar = (w, k) => [...w].map(ch => TR[(TR.indexOf(ch) + k + TR.length * 3) % TR.length]).join('');
+
+  const BANK = [
+    ['Sözel mantık', 1, 'Annemin erkek kardeşinin oğlu benim neyim olur?', 'Kuzenim', ['Yeğenim', 'Dayım', 'Amcam']],
+    ['Sözel mantık', 1, 'Annemin annesinin tek kızı benim neyim olur?', 'Annem', ['Teyzem', 'Anneannem', 'Kız kardeşim']],
+    ['Sözel mantık', 2, 'Babamın babasının tek oğlunun oğlu ben değilsem, o kimdir?', 'Erkek kardeşim', ['Amcam', 'Kuzenim', 'Babam']],
+    ['Sözel mantık', 2, 'Hiçbir balık kuş değildir. Bütün serçeler kuştur. Buna göre hangisi kesinlikle doğrudur?', 'Hiçbir serçe balık değildir.', ['Bazı serçeler balıktır.', 'Bazı balıklar serçedir.', 'Bütün kuşlar serçedir.']],
+    ['Sözel mantık', 2, 'Bütün doktorlar üniversite mezunudur. Ayşe üniversite mezunudur. Buna göre hangisi kesinlikle söylenebilir?', "Ayşe'nin doktor olup olmadığı bilinemez.", ['Ayşe doktordur.', 'Ayşe doktor değildir.', 'Bütün üniversite mezunları doktordur.']],
+    ['Sözel mantık', 2, 'Yağmur yağarsa yer ıslanır. Yer ıslak değil. Buna göre hangisi kesinlikle doğrudur?', 'Yağmur yağmamıştır.', ['Yağmur yağmıştır.', 'Yer kurumuştur.', 'Hiçbir şey söylenemez.']],
+    ['Sayısal mantık', 2, '5 makine 5 dakikada 5 ürün üretiyor. 100 makine 100 ürünü kaç dakikada üretir?', '5', ['100', '20', '1']],
+    ['Sözel mantık', 1, 'Bir koşu yarışında ikinci sıradaki kişiyi geçersen kaçıncı olursun?', 'İkinci', ['Birinci', 'Üçüncü', 'Sonuncu']],
+    ['Sayısal mantık', 2, 'Bir sopa ile bir top birlikte 110 TL. Sopa toptan 100 TL daha pahalı. Top kaç TL?', '5', ['10', '100', '55']],
+    ['Sayısal mantık', 2, 'Bir göldeki nilüferler her gün iki katına çıkıyor ve göl 48 günde tamamen kaplanıyor. Gölün yarısı kaçıncı günde kaplanmıştır?', '47', ['24', '46', '12']],
+    ['Sözel mantık', 1, 'Hangisi diğerlerinden farklıdır?', 'Havuç', ['Elma', 'Armut', 'Kiraz']],
+    ['Sözel mantık', 1, 'Kalem : Yazmak = Makas : ?', 'Kesmek', ['Kâğıt', 'Keskin', 'Dikmek']],
+    ['Sözel mantık', 1, 'Doktor : Hastane = Öğretmen : ?', 'Okul', ['Öğrenci', 'Ders', 'Kitap']],
+    ['Sözel mantık', 2, "Ali, Ayşe'den büyük değildir. Ayşe de Ali'den büyük değildir. Buna göre hangisi doğrudur?", 'Ali ile Ayşe aynı yaştadır.', ['Ali daha büyüktür.', 'Ayşe daha büyüktür.', 'Bilgi yetersizdir.']],
+    ['Sözel mantık', 2, "Bütün A'lar B'dir. Bütün B'ler C'dir. Buna göre hangisi kesinlikle doğrudur?", "Bütün A'lar C'dir.", ["Bütün C'ler A'dır.", "Bazı C'ler B değildir.", 'Hiçbir A, C değildir.']],
+    ['Sözel mantık', 2, "Bugün Perşembe değilse yarın Cuma değildir. Yarın Cuma'dır. Buna göre bugün hangi gündür?", 'Perşembe', ['Cuma', 'Çarşamba', 'Bilinemez']],
+    ['Sayısal mantık', 3, "Bir saat her saatte 2 dakika geri kalıyor. Saat 12:00'de doğru ayarlanırsa, gerçek saat 18:00 olduğunda kaçı gösterir?", '17:48', ['17:52', '18:12', '17:58']],
+    ['Sözel mantık', 3, "Üç kutunun birinde sadece elma, birinde sadece armut, birinde ikisi karışık var; etiketlerin hepsi yanlış. 'Karışık' etiketli kutudan bir meyve çekiyorsun ve elma çıkıyor. O kutuda ne vardır?", 'Sadece elma', ['Karışık', 'Sadece armut', 'Bilinemez']],
+    ['Sözel mantık', 2, 'Bazı sanatçılar ressamdır. Bütün ressamlar yaratıcıdır. Buna göre hangisi kesinlikle doğrudur?', 'Bazı sanatçılar yaratıcıdır.', ['Bütün sanatçılar yaratıcıdır.', 'Bütün yaratıcılar ressamdır.', 'Hiçbir sanatçı yaratıcı değildir.']],
+    ['Sözel mantık', 1, 'Kitap : Sayfa = Ağaç : ?', 'Yaprak', ['Orman', 'Odun', 'Gölge']],
+  ];
+
+  /* Her üretici: R -> {cat, diff, text, opts, a} */
+  const GENS = {
+    seq(R) {
+      const h = make(R), t = h.r(0, 4); let terms = [], ans, diff = 2, step = 1;
+      if (t === 0) { let x = h.r(2, 15), d = h.r(1, 5); const k = h.r(1, 4); for (let i = 0; i < 6; i++) { terms.push(x); x += d; d += k; } }
+      else if (t === 1) { let x = h.r(3, 6); const m = h.r(2, 3), c = h.r(-2, 3); for (let i = 0; i < 6; i++) { terms.push(x); x = x * m + c; } }
+      else if (t === 2) { let a = h.r(1, 10), b = h.r(20, 40); const da = h.r(2, 5), db = -h.r(1, 4); for (let i = 0; i < 8; i++) { terms.push(i % 2 ? b : a); if (i % 2) b += db; else a += da; } diff = 3; }
+      else if (t === 3) { const s = h.r(1, 6), c = h.r(-3, 5); for (let i = 0; i < 6; i++) terms.push((s + i) ** 2 + c); }
+      else { let a = h.r(1, 6), b = h.r(2, 9); for (let i = 0; i < 6; i++) { terms.push(a); [a, b] = [b, a + b]; } }
+      ans = terms.pop();
+      const last = terms[terms.length - 1], prev = terms[terms.length - 2];
+      return { cat: 'Sayı dizisi', diff, text: `Dizide sıradaki sayı hangisidir?\n${terms.join(', ')}, ?`, ...h.num(ans, [last + (last - prev), ans + 1, ans - 2, ans + (last - prev), 2 * last - prev + 1]) };
+    },
+    equation(R) {
+      const h = make(R), x = h.r(2, 15), a = h.r(3, 9), b = h.r(1, 9), c = h.r(1, a - 1), d = a * (x - b) - c * x;
+      return { cat: 'Denklem', diff: 1, text: `${a}(x − ${b}) = ${c}x ${d >= 0 ? '+' : '−'} ${Math.abs(d)} ise x kaçtır?`, ...h.num(x, [x + 1, x - 1, x + b, Math.abs(d)]) };
+    },
+    percent(R) {
+      const h = make(R);
+      for (;;) {
+        const P = h.r(2, 9) * 100, u = h.pick([10, 20, 25, 30, 40, 50]), v = h.pick([10, 20, 25, 30, 40, 50]);
+        const f = P * (100 + u) * (100 - v) / 10000; if (!Number.isInteger(f) || f === P) continue;
+        return { cat: 'Yüzde', diff: 2, text: `Fiyatı ${P} TL olan bir ürüne önce %${u} zam, ardından yeni fiyat üzerinden %${v} indirim yapılıyor. Ürünün son fiyatı kaç TL'dir?`,
+          ...h.num(f, [P * (100 + u - v) / 100, P, f + P / 10, f - P / 20], 10) };
+      }
+    },
+    work(R) {
+      const h = make(R);
+      if (R() < 0.6) {
+        const [a, b, t] = h.pick([[3, 6, 2], [4, 12, 3], [6, 12, 4], [10, 15, 6], [12, 24, 8], [20, 30, 12], [6, 30, 5], [12, 36, 9], [15, 10, 6], [8, 24, 6], [14, 35, 10]]);
+        return { cat: 'İşçi-havuz', diff: 2, text: `A musluğu boş bir havuzu tek başına ${a} saatte, B musluğu ${b} saatte dolduruyor. İkisi birlikte açılırsa havuz kaç saatte dolar?`, ...h.num(t, [(a + b) / 2, Math.abs(a - b), Math.min(a, b) - 1, t + 2]) };
+      }
+      const [a, b, t] = h.pick([[3, 6, 6], [4, 12, 6], [6, 12, 12], [10, 15, 30], [12, 24, 24], [4, 6, 12], [6, 10, 15], [8, 12, 24], [10, 14, 35]]);
+      return { cat: 'İşçi-havuz', diff: 3, text: `Bir musluk boş havuzu ${a} saatte dolduruyor, dipteki gider dolu havuzu ${b} saatte boşaltıyor. İkisi birlikte açılırsa boş havuz kaç saatte dolar?`, ...h.num(t, [a * b / (a + b), b - a, t / 2, t + a]) };
+    },
+    age(R) {
+      const h = make(R);
+      for (;;) {
+        const B = h.r(4, 14), k = h.r(3, 5), A = k * B, m = h.r(2, k - 1), t = (A - m * B) / (m - 1);
+        if (!Number.isInteger(t) || t <= 0 || t > 30) continue;
+        return { cat: 'Yaş problemi', diff: 2, text: `Bir annenin yaşı, kızının yaşının ${k} katıdır. ${t} yıl sonra annenin yaşı kızının yaşının ${m} katı olacaktır. Kızın bugünkü yaşı kaçtır?`, ...h.num(B, [B + t, A, B + 2, B - 1]) };
+      }
+    },
+    clock(R) {
+      const h = make(R), H = h.r(1, 11), M = h.pick([10, 20, 30, 40, 50]);
+      let ang = Math.abs(30 * H - 5.5 * M); if (ang > 180) ang = 360 - ang;
+      let wrong = Math.abs(30 * H - 6 * M); if (wrong > 180) wrong = 360 - wrong;
+      return { cat: 'Saat-açı', diff: 2, text: `Saat ${H}:${String(M).padStart(2, '0')}'ı gösterirken akrep ile yelkovan arasındaki küçük açı kaç derecedir?`, ...h.num(ang, [wrong, ang + 15, ang - 10, 360 - ang], 5) };
+    },
+    speed(R) {
+      const h = make(R), t = h.r(2, 6);
+      if (R() < 0.5) {
+        const v1 = h.r(8, 14) * 5, v2 = h.r(10, 18) * 5, d = (v1 + v2) * t;
+        return { cat: 'Hız problemi', diff: 1, text: `Aralarında ${d} km bulunan iki araç aynı anda birbirine doğru ${v1} km/sa ve ${v2} km/sa hızla yola çıkıyor. Kaç saat sonra karşılaşırlar?`, ...h.num(t, [t + 1, t - 1, t + 2]) };
+      }
+      const v1 = h.r(8, 12) * 5, v2 = v1 + h.r(2, 5) * 5, d = (v2 - v1) * t;
+      return { cat: 'Hız problemi', diff: 2, text: `Aynı yönde giden iki araçtan öndeki ${v1} km/sa, ${d} km arkasındaki ${v2} km/sa hızla gidiyor. Arkadaki araç öndekine kaç saat sonra yetişir?`, ...h.num(t, [Math.round(d / v2) || t + 3, t + 1, t - 1, t * 2]) };
+    },
+    digits(R) {
+      const h = make(R), s = h.r(10, 24), ok = [], rep = [];
+      for (let n = 100; n < 1000; n++) { const d = String(n), sum = +d[0] + +d[1] + +d[2]; if (sum !== s) continue; rep.push(n); if (new Set(d).size === 3) ok.push(n); }
+      return { cat: 'Rakam problemi', diff: 2, text: `Rakamları birbirinden farklı ve rakamları toplamı ${s} olan en küçük üç basamaklı sayı kaçtır?`, ...h.num(ok[0], [rep[0], ok[1], ok[2], ok[3]], 9) };
+    },
+    consecutive(R) {
+      const h = make(R), k = h.r(3, 7), kind = h.r(0, 2);
+      const step = kind === 2 ? 1 : 2, f = kind === 0 ? h.r(2, 30) * 2 : kind === 1 ? h.r(2, 30) * 2 + 1 : h.r(5, 60);
+      const S = Array.from({ length: k }, (_, i) => f + i * step).reduce((a, b) => a + b, 0), ans = f + (k - 1) * step;
+      const w = ['çift sayının', 'tek sayının', 'doğal sayının'][kind];
+      return { cat: 'Ardışık sayılar', diff: 2, text: `Ardışık ${k} ${w} toplamı ${S}'dir. Bu sayıların en büyüğü kaçtır?`, ...h.num(ans, [ans - step, ans + step, f, Math.round(S / k)], step) };
+    },
+    operation(R) {
+      const h = make(R), p = h.r(2, 4), q = h.r(1, 3), x = h.r(2, 6), y = h.r(1, 5), z = h.r(1, 6);
+      const form = h.r(0, 1);
+      const op = form ? (a, b) => p * a - q * b : (a, b) => a * b + p * a - b;
+      const def = form ? `a ⊕ b = ${p}a − ${q}b` : `a ⊕ b = a·b + ${p}a − b`;
+      const ans = op(op(x, y), z), alt = op(x, op(y, z));
+      return { cat: 'İşlem tanımı', diff: 2, text: `${def} olarak tanımlanıyor. Buna göre (${x} ⊕ ${y}) ⊕ ${z} kaçtır?`, ...opts2(R, ans, [alt, op(x, y), ans + p, ans - q]) };
+    },
+    probability(R) {
+      const h = make(R), red = h.r(2, 5), blue = h.r(2, 6), N = red + blue;
+      if (R() < 0.5) {
+        const c = frac(red * (red - 1), N * (N - 1));
+        return { cat: 'Olasılık', diff: 3, text: `Bir torbada ${red} kırmızı ve ${blue} mavi top var. Geri atılmadan art arda iki top çekiliyor. İkisinin de kırmızı olma olasılığı nedir?`,
+          ...h.opts(c, [frac(red * red, N * N), frac(red, N), frac(red - 1, N - 1), frac(red * (red - 1), N * N), frac(1, N), frac(1, 4), frac(1, 3)]) };
+      }
+      const c = frac(2 * red * blue, N * (N - 1));
+      return { cat: 'Olasılık', diff: 3, text: `Bir torbada ${red} kırmızı ve ${blue} mavi top var. Geri atılmadan art arda iki top çekiliyor. Topların farklı renkte olma olasılığı nedir?`,
+        ...h.opts(c, [frac(red * blue, N * (N - 1)), frac(2 * red * blue, N * N), frac(blue, N), frac(1, 2), frac(red * blue, N * N), frac(1, 3), frac(2, 3), frac(3, 4)]) };
+    },
+    combin(R) {
+      const h = make(R), n = h.r(6, 10);
+      if (R() < 0.5) {
+        const k = h.r(2, 4), ans = C(n, k);
+        return { cat: 'Kombinasyon', diff: 2, text: `${n} kişilik bir gruptan ${k} kişilik bir ekip kaç farklı şekilde seçilebilir?`, ...h.num(ans, [ans * (k === 2 ? 2 : k === 3 ? 6 : 24), C(n, k - 1), n * k, C(n - 1, k)]) };
+      }
+      const ans = n * (n - 1) * (n - 2);
+      return { cat: 'Permütasyon', diff: 2, text: `${n} kişilik bir kulüpte başkan, başkan yardımcısı ve sekreter kaç farklı şekilde seçilebilir? (Bir kişi tek görev alır.)`, ...h.num(ans, [C(n, 3), n ** 3, n * (n - 1), 3 * n]) };
+    },
+    legs(R) {
+      const h = make(R), c = h.r(3, 15), k = h.r(3, 20), T = c + k, L = 4 * c + 2 * k;
+      return { cat: 'Problem', diff: 1, text: `Bir çiftlikte tavuklar ve inekler var. Toplam ${T} baş ve ${L} ayak sayılıyor. Çiftlikte kaç inek vardır?`, ...h.num(c, [k, c + 1, c - 1, Math.round(L / 4)]) };
+    },
+    ordering(R) {
+      const h = make(R), people = h.shuffle(NAMES).slice(0, 5); // people[0] en "fazla"
+      const A = h.pick([
+        { more: 'daha uzundur', less: 'daha kısadır', top: 'en uzun', bot: 'en kısa' },
+        { more: 'daha yaşlıdır', less: 'daha gençtir', top: 'en yaşlı', bot: 'en genç' },
+        { more: 'daha hızlı koşar', less: 'daha yavaş koşar', top: 'en hızlı koşan', bot: 'en yavaş koşan' }]);
+      const rel = [];
+      for (let i = 0; i < 4; i++) {
+        const [hi, lo] = [people[i], people[i + 1]];
+        rel.push(R() < 0.5 ? `${hi[0]}, ${lo[1]} ${A.more}.` : `${lo[0]}, ${hi[1]} ${A.less}.`);
+      }
+      const q = h.r(0, 2), target = q === 0 ? people[0] : q === 1 ? people[4] : people[2];
+      const ask = q === 0 ? `${A.top} kimdir?` : q === 1 ? `${A.bot} kimdir?` : 'sıralamada tam ortada (3.) kim vardır?';
+      return { cat: 'Sıralama', diff: 2, text: h.shuffle(rel).join(' ') + ` Buna göre ${ask}`, ...h.opts(target[0], h.shuffle(people.filter(p => p !== target)).map(p => p[0])) };
+    },
+    days(R) {
+      const h = make(R), D = h.r(0, 6);
+      if (R() < 0.5) {
+        const N = h.r(40, 400), ans = DAYS[(D + N) % 7];
+        return { cat: 'Gün hesabı', diff: 1, text: `Bugün ${DAYS[D]} ise ${N} gün sonra hangi gün olur?`, ...h.opts(ans, h.shuffle(DAYS.filter(d => d !== ans))) };
+      }
+      const e = h.r(1, 9), ans = DAYS[(D + 4 + e) % 7];
+      return { cat: 'Gün hesabı', diff: 2, text: `Dünden önceki gün ${DAYS[D]} idi. Buna göre yarından sonraki günden ${e} gün sonra hangi gün olur?`, ...h.opts(ans, [DAYS[(D + e) % 7], DAYS[(D + 2 + e) % 7], DAYS[(D + 3 + e) % 7], DAYS[(D + 5 + e) % 7]]) };
+    },
+    cipher(R) {
+      const h = make(R), [w1, w2] = h.shuffle(WORDS), k = h.pick([1, 2, 3, -1, -2]);
+      const ans = caesar(w2, k);
+      return { cat: 'Şifreleme', diff: 2, text: `Bir şifrelemede ${w1} kelimesi ${caesar(w1, k)} olarak yazılıyor. Aynı kurala göre ${w2} nasıl yazılır?`,
+        ...h.opts(ans, [caesar(w2, k + (k > 0 ? 1 : -1)), caesar(w2, -k), caesar(w2, k > 0 ? k - 1 || 4 : k + 1 || -3), [...ans].reverse().join('')]) };
+    },
+    oddone(R) {
+      const h = make(R), t = h.r(0, 2);
+      if (t === 0) {
+        const base = h.shuffle([4, 5, 6, 7, 8, 9, 11, 12, 13]).slice(0, 3).map(x => x * x), odd = h.pick([6, 7, 8, 11, 12]) ** 2 + h.pick([-1, 1, 2]);
+        return { cat: 'Farklı olan', diff: 1, text: 'Hangi sayı diğerlerinden farklıdır?', ...h.opts(odd, base) };
+      }
+      if (t === 1) {
+        const pr = h.shuffle([23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]).slice(0, 3), odd = h.pick([51, 57, 87, 91, 69, 77]);
+        return { cat: 'Farklı olan', diff: 3, text: 'Hangi sayı diğerlerinden farklıdır? (İpucu: bölenlerine bak.)', ...h.opts(odd, pr) };
+      }
+      const m = h.pick([6, 7, 8, 9]), base = h.shuffle([3, 4, 5, 6, 7, 8, 9, 11, 12]).slice(0, 3).map(x => x * m), odd = m * h.r(5, 12) + h.r(1, m - 1);
+      return { cat: 'Farklı olan', diff: 2, text: 'Hangi sayı diğerlerinden farklıdır?', ...h.opts(odd, base) };
+    },
+    bank(R) {
+      const h = make(R), [cat, diff, text, ans, wrong] = h.pick(BANK);
+      return { cat, diff, text, ...h.opts(ans, wrong) };
+    }
+  };
+  function opts2(R, ans, cands) { return make(R).num(ans, cands); }
+
+  const KEYS = Object.keys(GENS);
+  function question(seed, n) {
+    const order = make(mulberry32(seed))
+      .shuffle(KEYS.flatMap(k => k === 'bank' ? [k, k] : [k]));
+    const R = mulberry32((seed * 1000003 + n * 7919 + 13) >>> 0);
+    const q = GENS[order[n % order.length]](R);
+    q.time = TIME[q.diff];
+    return q;
+  }
+  return { question, KEYS, GENS, mulberry32 };
+})();
+
+</script>
+<script>
+{
+const TOTAL = 10, REVEAL_MS = 3800, GRACE_MS = 600;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const isInt = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+
+const S = {
+  screen: 'lobby', mode: null, nick: store.get('yz_nick', ''), codeIn: '', msg: '', code: '',
+  room: null, myPeer: null, opp: null, connected: true,
+  ready: false, hm: null, lastMid: 0, myAns: null, qKey: '', qAt: 0, grace: 0, phaseAt: 0, aborted: '', hadMatch: false
+};
+const roomP = Promise.resolve(makeRoomApi());
+
+/* ---------- Roller ve okunan durum ---------- */
+const oppPres = () => (S.opp && S.opp.presence) || {};
+const role = () => S.mode === 'solo' || !S.opp || !S.myPeer ? 'h' : (S.myPeer < S.opp.peer ? 'h' : 'g');
+function validM(m) {
+  if (!m || typeof m !== 'object') return null;
+  if (!isInt(m.id, 1, 1e9) || !isInt(m.seed, 1, 2 ** 31) || !isInt(m.n, 0, 49) || !isInt(m.tot, 1, 50) || !['q', 'reveal', 'end'].includes(m.phase)) return null;
+  if (!Array.isArray(m.sc) || m.sc.length !== 2 || !m.sc.every(x => isInt(x, 0, 50))) return null;
+  if (!(m.w === 'h' || m.w === 'g' || m.w === null)) return null;
+  return m;
+}
+const M = () => role() === 'h' ? S.hm : validM(oppPres().m);
+function oppAns() {
+  const a = oppPres().ans;
+  return a && isInt(a.mid, 1, 1e9) && isInt(a.n, 0, 49) && isInt(a.c, 0, 3) && typeof a.el === 'number' && a.el >= 0 ? a : null;
+}
+const oppName = () => { const n = oppPres().nick; return typeof n === 'string' && n.trim() ? n.trim().slice(0, 20) : 'Rakip'; };
+const myName = () => (S.nick || '').trim().slice(0, 20) || 'Sen';
+const nameOf = w => w === role() ? myName() : oppName();
+const myIdx = () => role() === 'h' ? 0 : 1;
+
+function push() {
+  if (!S.room) return;
+  S.room.presence({ app: 'yz', nick: myName(), ready: S.ready, m: role() === 'h' ? S.hm : null, ans: S.myAns }).catch(() => {});
+}
+
+/* ---------- Soru zamanlaması ---------- */
+function syncQ() {
+  const m = M();
+  const key = m && m.phase === 'q' ? m.id + ':' + m.n : '';
+  if (key && key !== S.qKey) { S.qKey = key; S.myAns = null; S.qAt = Date.now(); S.grace = 0; push(); }
+  if (m && role() === 'g' && m.id !== S.lastMid) { S.lastMid = m.id; S.ready = false; push(); }
+  if (m) S.hadMatch = true;
+}
+const curQ = () => { const m = M(); return m ? QGEN.question(m.seed, m.n) : null; };
+const remaining = () => { const q = curQ(); return q ? Math.max(0, q.time - (Date.now() - S.qAt) / 1000) : 0; };
+
+/* ---------- Hakem (oda kurucusu ya da tek kişilik mod) ---------- */
+function hostTick() {
+  if (role() !== 'h' || !S.mode) return;
+  const now = Date.now(), solo = S.mode === 'solo';
+  let changed = false;
+  if ((!S.hm || S.hm.phase === 'end') && S.ready && (solo || (S.opp && oppPres().ready === true))) {
+    S.lastMid = (S.hm ? S.hm.id : S.lastMid) + 1;
+    S.hm = { id: S.lastMid, seed: 1 + Math.floor(Math.random() * 2 ** 30), n: 0, phase: 'q', w: null, sc: [0, 0], tot: TOTAL };
+    S.ready = false; S.aborted = ''; changed = true; syncQ();
+  }
+  const m = S.hm;
+  if (m && !solo && !S.opp && m.phase !== 'end') { S.hm = null; S.aborted = 'Rakibin bağlantısı koptu, maç yarıda kaldı.'; push(); render(); return; }
+  if (m && m.phase === 'q') {
+    const q = QGEN.question(m.seed, m.n), c = [];
+    if (S.myAns && S.myAns.mid === m.id && S.myAns.n === m.n) c.push({ w: 'h', ok: S.myAns.c === q.a, el: S.myAns.el });
+    const ga = oppAns();
+    if (!solo && ga && ga.mid === m.id && ga.n === m.n) c.push({ w: 'g', ok: ga.c === q.a, el: ga.el });
+    const need = solo ? 1 : 2, oks = c.filter(x => x.ok);
+    let end = false, w = null;
+    if (oks.length) {
+      if (!S.grace) S.grace = now + (solo ? 0 : GRACE_MS);
+      if (now >= S.grace || c.length === need) { w = oks.sort((a, b) => a.el - b.el)[0].w; end = true; }
+    } else if (c.length === need) end = true;
+    else if (now - S.qAt > q.time * 1000 + (solo ? 0 : 1500)) end = true;
+    if (end) { m.phase = 'reveal'; m.w = w; if (w) m.sc[w === 'h' ? 0 : 1]++; S.phaseAt = now; changed = true; }
+  } else if (m && m.phase === 'reveal' && now - S.phaseAt > REVEAL_MS) {
+    if (m.n + 1 >= m.tot) m.phase = 'end'; else { m.n++; m.phase = 'q'; m.w = null; }
+    changed = true; syncQ();
+  }
+  if (changed) { S.hm = { ...m, sc: [...m.sc] }; push(); }
+}
+
+/* ---------- Oda ---------- */
+async function enterRoom(code) {
+  S.msg = 'Bağlanıyor…'; render();
+  const api = await roomP;
+  if (!api) { S.msg = "Sunucuya bağlanılamadı. İnternet bağlantını kontrol et (geliştirici notu: FIREBASE_CONFIG doldurulmalı)."; render(); return; }
+  try { S.room = await Promise.race([api.join('yz-' + code), new Promise((_, rej) => setTimeout(() => rej({ code: 'zaman aşımı' }), 10000))]); }
+  catch (e) { S.msg = 'Odaya girilemedi (' + (e && e.code || 'hata') + '). Tekrar dene.'; render(); return; }
+  Object.assign(S, { code, mode: 'online', msg: '', screen: 'room', ready: false, hm: null, myAns: null, qKey: '', aborted: '', hadMatch: false });
+  S.room.onPeers(ch => {
+    const me = ch.peers.find(p => p.sameTab); if (me) S.myPeer = me.peer;
+    const prev = S.opp;
+    S.opp = ch.peers.filter(p => !p.sameTab && p.kind === 'viewer' && p.presence && p.presence.app === 'yz').sort((a, b) => a.peer < b.peer ? -1 : 1)[0] || null;
+    if (prev && !S.opp && role() === 'g' && S.hadMatch) S.aborted = 'Rakibin bağlantısı koptu, maç yarıda kaldı.';
+    syncQ(); hostTick(); render();
+  });
+  S.room.onConnection(c => { S.connected = c; render(); });
+  push(); render();
+}
+function leave() {
+  if (S.room) S.room.leave().catch(() => {});
+  Object.assign(S, { room: null, opp: null, mode: null, screen: 'lobby', hm: null, ready: false, msg: '' }); render();
+}
+function startSolo() {
+  Object.assign(S, { mode: 'solo', screen: 'room', hm: null, ready: true, myAns: null, qKey: '', aborted: '' });
+  hostTick(); render();
+}
+
+/* ---------- Cevap ---------- */
+function answer(i) {
+  const m = M(); if (!m || m.phase !== 'q' || S.myAns || remaining() <= 0) return;
+  S.myAns = { mid: m.id, n: m.n, c: i, el: Date.now() - S.qAt };
+  push(); hostTick(); render();
+}
+
+/* ---------- Görünümler ---------- */
+const stars = d => '★'.repeat(d) + '☆'.repeat(3 - d);
+const L = 'ABCD';
+function board(m) {
+  const solo = S.mode === 'solo', me = myIdx();
+  const oa = oppAns(), q = curQ();
+  let ost = '';
+  if (!solo && m && m.phase === 'q' && oa && oa.mid === m.id && oa.n === m.n) ost = oa.c === q.a ? 'cevap verdi!' : 'yanlış cevap!';
+  const mst = m && m.phase === 'q' && S.myAns ? (S.myAns.c === q.a ? 'cevap verdi' : 'yanlış cevap') : '';
+  const pod = (name, sc, isMe, st) => `<div class="pod ${isMe ? 'me' : ''}">${isMe && !solo ? '<span class="tag">Sen</span>' : ''}<div class="nm">${esc(name)}</div><div class="sc">${sc}</div><div class="st">${esc(st)}</div></div>`;
+  if (solo) return `<div class="board" style="grid-template-columns:1fr">${pod(myName(), m ? m.sc[0] : 0, true, mst)}</div>`;
+  const left = pod(myName(), m ? m.sc[me] : 0, true, mst), right = pod(oppName(), m ? m.sc[1 - me] : 0, false, ost);
+  return `<div class="board">${left}<div class="qno" style="padding:0 2px 26px;font-size:20px">vs</div>${right}</div>`;
+}
+
+function installHint() {
+  const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (standalone) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return `<div class="card install"><b>Telefonuna kur:</b> ${ios ? "Safari'de alttaki Paylaş düğmesine (kutudan çıkan ok) dokun, sonra <b>Ana Ekrana Ekle</b>'yi seç." : "Tarayıcı menüsünden <b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç."}</div>`;
+}
+function vLobby() {
+  return `<h1>Zeka Düellosu</h1><p class="sub">Aynı soru iki ekranda aynı anda. Doğru cevabı ilk veren puanı kapar.</p>
+  <div class="card"><label for="nick">Adın</label><input id="nick" maxlength="20" autocomplete="nickname" value="${esc(S.nick)}" placeholder="Örn. Batuhan"></div>
+  <div class="card"><h2>Arkadaşınla yarış</h2>
+    <button class="primary" data-a="create" style="width:100%">Oda kur</button>
+    <p class="muted" style="margin:14px 0 6px">ya da arkadaşının verdiği kodla katıl</p>
+    <div class="row"><input id="codein" inputmode="numeric" maxlength="4" placeholder="4 haneli kod" value="${esc(S.codeIn)}"><button data-a="join">Katıl</button></div>
+    ${S.msg ? `<p class="msg">${esc(S.msg)}</p>` : ''}</div>
+  ${installHint()}
+  <div class="card"><h2>Tek başına ısın</h2><p class="muted" style="margin-top:0">10 soruluk antrenman, süreye karşı.</p>
+    <button data-a="solo" style="width:100%">Antrenmana başla</button></div>
+  <div class="card"><h2>Kurallar</h2><ul class="rules">
+    <li>Maç 10 soru sürer. Sorular sayısal ve sözel mantıktan her maçta yeniden üretilir.</li>
+    <li>Süre zorluğa göre değişir: ★ 25 sn, ★★ 40 sn, ★★★ 60 sn.</li>
+    <li>Doğru cevabı ilk veren 1 puan alır. Yanlış cevap verirsen o soruda hakkın biter.</li>
+  </ul></div>`;
+}
+
+function vRoom() {
+  const solo = S.mode === 'solo', m = M(), op = oppPres();
+  const ended = m && m.phase === 'end';
+  let res = '';
+  if (ended) {
+    const me = m.sc[myIdx()], ot = m.sc[1 - myIdx()];
+    const big = solo ? `${me} / ${m.tot}` : me === ot ? 'Berabere!' : `${esc(me > ot ? myName() : oppName())} maçı kazandı!`;
+    res = `<div class="card final pop"><div class="big">${big}</div><p class="muted">${solo ? 'doğru cevap' : `${esc(myName())} ${me} – ${ot} ${esc(oppName())}`}</p></div>`;
+  }
+  if (solo) return `<div class="top"><b>Antrenman</b><button data-a="leave">Çık</button></div>${res}
+    <div class="card"><button class="primary" data-a="ready" style="width:100%">${ended ? 'Yeni antrenman' : 'Başla'}</button></div>`;
+  const oppSt = !S.opp ? '<span class="dot"></span>Arkadaşın bekleniyor…'
+    : `<span class="dot ok"></span>${esc(oppName())} odada${op.ready === true ? ' · hazır' : ''}`;
+  return `<div class="top"><b>Oda ${esc(S.code)}</b><button data-a="leave">Odadan çık</button></div>
+    ${S.aborted ? `<div class="card"><p class="msg" style="margin:0">${esc(S.aborted)}</p></div>` : ''}
+    ${res}
+    ${!S.opp ? `<div class="card" style="text-align:center"><p class="muted" style="margin:0">Arkadaşın bu kodu girsin</p><div class="code">${esc(S.code)}</div></div>` : ''}
+    <div class="card"><p class="status" style="margin:0 0 12px">${oppSt}</p>
+      ${S.ready ? `<p class="note" style="margin:0">Hazırsın. ${S.opp ? esc(oppName()) + ' bekleniyor…' : 'Arkadaşın bekleniyor…'}</p>`
+        : `<button class="primary" data-a="ready" style="width:100%">${ended ? 'Rövanş' : 'Hazırım'}</button>`}
+      ${!S.connected ? '<p class="msg">Bağlantı koptu, yeniden bağlanıyor…</p>' : ''}</div>`;
+}
+
+function vGame() {
+  const m = M(), q = curQ(), reveal = m.phase === 'reveal';
+  let banner = '';
+  if (reveal) {
+    if (!m.w) banner = `<div class="banner none pop">${S.mode === 'solo' ? 'Süre doldu ya da yanlış' : 'Kimse bilemedi'}</div>`;
+    else if (S.mode === 'solo') banner = `<div class="banner win pop">Doğru!</div>`;
+    else banner = `<div class="banner ${m.w === role() ? 'win' : 'lose'} pop">${esc(nameOf(m.w))} kazandı!</div>`;
+  }
+  const opts = q.opts.map((o, i) => {
+    let cls = '';
+    if (reveal && i === q.a) cls = 'right';
+    else if (S.myAns && S.myAns.c === i && (reveal || S.myAns.c !== q.a)) cls = S.myAns.c === q.a ? 'right' : 'wrong';
+    else if (S.myAns && S.myAns.c === i) cls = 'pick';
+    const dis = reveal || !!S.myAns;
+    return `<button class="opt ${cls}" data-o="${i}" ${dis ? 'disabled' : ''} style="${dis && !cls ? '' : 'opacity:1'}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`;
+  }).join('');
+  const note = reveal ? '' : S.myAns ? (S.myAns.c === q.a ? 'Cevabın gönderildi…' : 'Yanlış! Bu soruda hakkın bitti.') : '';
+  return `<div class="top"><b>${S.mode === 'solo' ? 'Antrenman' : 'Oda ' + esc(S.code)}</b><button data-a="leave">Çık</button></div>
+    ${board(m)}<div class="qno">Soru ${m.n + 1} / ${m.tot}</div>${banner}
+    <div class="card">
+      <div class="meta"><span class="chip">${esc(q.cat)}</span><span class="stars" aria-label="Zorluk ${q.diff}">${stars(q.diff)}</span></div>
+      <p class="qtext">${esc(q.text)}</p>
+      ${reveal ? '' : `<div class="bar"><i id="bar" style="width:100%"></i></div><div class="secs" id="secs">${q.time} sn</div>`}
+      <div class="opts">${opts}</div>${note ? `<p class="note">${note}</p>` : ''}
+    </div>`;
+}
+
+let lastHtml = '';
+function render() {
+  const m = S.mode ? M() : null;
+  if (S.mode && m && m.phase !== 'end') S.screen = 'game';
+  else if (S.mode) S.screen = 'room';
+  const html = S.screen === 'lobby' ? vLobby() : S.screen === 'room' ? vRoom() : vGame();
+  if (html !== lastHtml) { $('#app').innerHTML = html; lastHtml = html; }
+  tickUI();
+}
+function tickUI() {
+  const bar = $('#bar'), secs = $('#secs'); if (!bar) return;
+  const q = curQ(); if (!q) return;
+  const rem = remaining(), f = rem / q.time;
+  bar.style.width = (f * 100).toFixed(1) + '%';
+  bar.style.background = f > 0.5 ? 'var(--ok)' : f > 0.2 ? '#f5a400' : 'var(--bad)';
+  secs.textContent = rem > 0 ? Math.ceil(rem) + ' sn' : 'Süre doldu';
+}
+
+/* ---------- Olaylar ---------- */
+const app = $('#app');
+app.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.o) return answer(+b.dataset.o);
+  const a = b.dataset.a;
+  if (a === 'create') enterRoom(String(Math.floor(1000 + Math.random() * 9000)));
+  if (a === 'join') { const c = S.codeIn.trim(); if (!/^\d{4}$/.test(c)) { S.msg = 'Kod 4 haneli olmalı.'; render(); } else enterRoom(c); }
+  if (a === 'solo') startSolo();
+  if (a === 'leave') leave();
+  if (a === 'ready') { S.ready = true; S.aborted = ''; push(); hostTick(); render(); }
+});
+app.addEventListener('input', e => {
+  if (e.target.id === 'nick') { S.nick = e.target.value; store.set('yz_nick', S.nick); }
+  if (e.target.id === 'codein') S.codeIn = e.target.value.replace(/\D/g, '').slice(0, 4);
+});
+addEventListener('keydown', e => {
+  if (S.screen !== 'game' || e.target.tagName === 'INPUT') return;
+  const i = 'abcd'.indexOf(e.key.toLowerCase()); const j = '1234'.indexOf(e.key);
+  if (i >= 0) answer(i); else if (j >= 0) answer(j);
+});
+setInterval(() => { if (S.mode) { syncQ(); hostTick(); render(); } }, 120);
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
